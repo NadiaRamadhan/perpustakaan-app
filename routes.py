@@ -8,8 +8,10 @@ from app import app
 from models import db, User, Buku, Peminjaman, Rating
 
 # konfigurasi folder upload pdf
+basedir = os.path.abspath(os.path.dirname(__file__))
 UPLOAD_FOLDER = os.path.join('static', 'uploads', 'pdf')
 ALLOWED_EXTENSIONS = {'pdf'}
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 
 def allowed_file(filename):
