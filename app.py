@@ -2,7 +2,10 @@ import os
 from flask import Flask
 from flask_login import LoginManager
 from models import db, User
+from dotenv import load_dotenv  # <-- TAMBAHKAN INI
 
+# ⬇️ INI YANG MEMBUAT FLASK MEMBACA FILE .env ⬇️
+load_dotenv() 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY')
 

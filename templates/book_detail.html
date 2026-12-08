@@ -1,85 +1,78 @@
-{% extends 'base.html' %}
-
-{% block content %}
-<div class="card p-4 mb-4" style="border-radius: 15px; border: 1px solid #eaeaea;">
-    <div class="row">
-        <div class="col-md-4 mb-4 mb-md-0 text-center">
-            {% if buku.cover %}
-            <img src="/static/uploads/cover/{{ buku.cover }}" class="img-fluid rounded shadow"
-                style="max-height: 450px; object-fit: cover;">
-            {% else %}
-            <div class="d-flex align-items-center justify-content-center bg-light rounded shadow"
-                style="height: 400px; font-size: 80px; color: #ccc;">📖</div>
-            {% endif %}
-        </div>
-
-        <div class="col-md-8">
-            <a href="/" class="btn btn-sm btn-outline-secondary mb-3">← Kembali ke Katalog</a>
-            <h2 class="fw-bold mb-1">{{ buku.judul }}</h2>
-            <p class="text-muted mb-2">oleh <strong>{{ buku.penulis }}</strong></p>
-            <span class="badge bg-primary mb-3">{{ buku.kategori }}</span>
-            <p class="lh-lg">{{ buku.deskripsi }}</p>
-
-            <div class="d-flex gap-4 mb-4 p-3 bg-light rounded">
-                <div><small class="text-muted d-block">Stok</small><strong>{{ buku.stok_tersedia }} / {{ buku.stok_total
-                        }}</strong></div>
-                <div><small class="text-muted d-block">Rating</small><strong>⭐ {{ "%.1f"|format(rata_rata) }} ({{
-                        ratings|length }} ulasan)</strong></div>
-            </div>
-
-            {% if current_user.is_authenticated %}
-            {% if buku.stok_tersedia > 0 %}
-            <form method="POST" action="/pinjam/{{ buku.id }}" style="display:inline;">
-                <button type="submit" class="btn btn-success px-4 py-2 fw-bold">📖 Pinjam Buku Ini</button>
-            </form>
-            {% else %}
-            <button class="btn btn-secondary px-4 py-2" disabled>Stok Habis</button>
-            {% endif %}
-
-            <!-- TOMBOL BACA: Muncul kalau stok ada, ATAU user sudah pinjam -->
-            {% if buku.file_pdf and (buku.stok_tersedia > 0 or sudah_pinjam) %}
-            <a href="/baca/{{ buku.id }}" class="btn btn-info text-white px-4 py-2 fw-bold">📄 Baca PDF</a>
-            {% endif %}
-
-            <!-- TOMBOL DOWNLOAD: Hanya muncul kalau user sudah pinjam -->
-            {% if buku.file_pdf and sudah_pinjam %}
-            <a href="/static/uploads/pdf/{{ buku.file_pdf }}" download
-                class="btn btn-outline-primary px-4 py-2 fw-bold">⬇️ Download PDF</a>
-            {% endif %}
-
-            {% if current_user.role == 'admin' %}
-            <a href="/admin/edit-buku/{{ buku.id }}" class="btn btn-warning text-dark px-4 py-2 fw-bold">✏️ Edit</a>
-            <form method="POST" action="/admin/hapus-buku/{{ buku.id }}"
-                onsubmit="return confirm('Yakin mau hapus buku ini?');" style="display:inline;">
-                <button type="submit" class="btn btn-outline-danger px-4 py-2">🗑️ Hapus</button>
-            </form>
-            {% endif %}
-            {% else %}
-            <div class="alert alert-warning">Silakan <a href="/login" class="fw-bold">Login</a> untuk meminjam buku ini.
-            </div>
-            {% endif %}
-        </div>
+{% extends 'base.html' %} {% block content %}
+<div class="card p-4 mb-4" style="border-radius: 15px; border: 1px solid #eaeaea">
+  <div class="row">
+    <!-- Kolom Kiri: Cover -->
+    <div class="col-md-4 mb-4 mb-md-0 text-center">
+      {% if buku.cover %}
+      <img src="/static/uploads/cover/{{ buku.cover }}" class="img-fluid rounded shadow" style="max-height: 450px; object-fit: cover; width: 100%" />
+      {% else %}
+      <div class="d-flex align-items-center justify-content-center bg-light rounded shadow" style="height: 400px; font-size: 80px; color: #ccc">📖</div>
+      {% endif %}
     </div>
+
+    <!-- Kolom Kanan: Informasi & Tombol -->
+    <div class="col-md-8">
+      <a href="/" class="btn btn-sm btn-outline-secondary mb-3">← Kembali ke Katalog</a>
+      <h2 class="fw-bold mb-1">{{ buku.judul }}</h2>
+      <p class="text-muted mb-2">oleh <strong>{{ buku.penulis }}</strong></p>
+      <span class="badge bg-primary mb-3">{{ buku.kategori }}</span>
+      <p class="lh-lg">{{ buku.deskripsi }}</p>
+
+      <div class="d-flex gap-4 mb-4 p-3 bg-light rounded">
+        <div><small class="text-muted d-block">Stok Tersedia</small><strong>{{ buku.stok_tersedia }} / {{ buku.stok_total }}</strong></div>
+        <div><small class="text-muted d-block">Rating</small><strong>⭐ {{ "%.1f"|format(rata_rata) }} ({{ ratings|length }} ulasan)</strong></div>
+      </div>
+
+      <!-- AREA TOMBOL USER -->
+      <div class="d-flex flex-wrap gap-2 mb-4">
+        {% if current_user.is_authenticated %} {% if buku.stok_tersedia > 0 %}
+        <form method="POST" action="/pinjam/{{ buku.id }}">
+          <button type="submit" class="btn btn-success px-4 py-2 fw-bold">📖 Pinjam Buku Ini</button>
+        </form>
+        {% else %}
+        <button class="btn btn-secondary px-4 py-2" disabled>Stok Habis</button>
+        {% endif %}
+
+        <!-- Hanya Tombol Baca PDF (Tidak ada tombol download di sini) -->
+        {% if buku.file_pdf and (buku.stok_tersedia > 0 or sudah_pinjam) %}
+        <a href="/baca/{{ buku.id }}" class="btn btn-info text-white px-4 py-2 fw-bold">📄 Baca PDF</a>
+        {% endif %} {% else %}
+        <div class="alert alert-warning w-100 mb-0">Silakan <a href="/login" class="fw-bold">Login</a> untuk meminjam buku ini.</div>
+        {% endif %}
+      </div>
+
+      <!-- AREA TOMBOL ADMIN (Dipisah dengan garis biar rapi) -->
+      {% if current_user.is_authenticated and current_user.role == 'admin' %}
+      <hr class="mt-2 mb-3" />
+      <small class="text-muted d-block mb-2">Menu Admin:</small>
+      <div class="d-flex gap-2">
+        <a href="/admin/edit-buku/{{ buku.id }}" class="btn btn-warning text-dark btn-sm fw-bold">✏️ Edit Buku</a>
+        <form method="POST" action="/admin/hapus-buku/{{ buku.id }}" onsubmit="return confirm('Yakin mau hapus buku ini?');">
+          <button type="submit" class="btn btn-outline-danger btn-sm">🗑️ Hapus</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </div>
 </div>
 
+<!-- Bagian Ulasan Pembaca -->
 <h4 class="mt-5 mb-3 fw-bold">Ulasan Pembaca</h4>
 <div class="row">
-    {% for r in ratings %}
-    <div class="col-md-6 mb-3">
-        <div class="card h-100 border-0 shadow-sm">
-            <div class="card-body">
-                <div class="d-flex justify-content-between mb-2">
-                    <span class="fw-bold text-primary">{{ r.user.username }}</span>
-                    <span class="text-warning">⭐ {{ r.bintang }}/5</span>
-                </div>
-                <p class="text-muted mb-0">"{{ r.ulasan }}"</p>
-            </div>
+  {% for r in ratings %}
+  <div class="col-md-6 mb-3">
+    <div class="card h-100 border-0 shadow-sm">
+      <div class="card-body">
+        <div class="d-flex justify-content-between mb-2">
+          <span class="fw-bold text-primary">{{ r.user.username }}</span>
+          <span class="text-warning">⭐ {{ r.bintang }}/5</span>
         </div>
+        <p class="text-muted mb-0">"{{ r.ulasan }}"</p>
+      </div>
     </div>
-    {% else %}
-    <div class="col-12">
-        <div class="alert alert-light border">Belum ada ulasan.</div>
-    </div>
-    {% endfor %}
+  </div>
+  {% else %}
+  <div class="col-12"><div class="alert alert-light border">Belum ada ulasan.</div></div>
+  {% endfor %}
 </div>
 {% endblock %}
